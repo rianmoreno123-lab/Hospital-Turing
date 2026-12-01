@@ -75,12 +75,12 @@ CREATE DATABASE IF NOT EXISTS hospital_turing;
 USE hospital_turing;
 
 CREATE TABLE IF NOT EXISTS Paciente (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    cpf VARCHAR(11) NOT NULL UNIQUE,
-    dataNascimento DATE NOT NULL,
-    telefone VARCHAR(15),
-    endereco VARCHAR(200)
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    CPF VARCHAR(11) NOT NULL UNIQUE,
+    DataNascimento DATE NOT NULL,
+    Telefone VARCHAR(15),
+    Endereco VARCHAR(200)
 );
 
 CREATE TABLE IF NOT EXISTS Usuario (
@@ -91,33 +91,44 @@ CREATE TABLE IF NOT EXISTS Usuario (
     cargo VARCHAR(50) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS Atendimento (
+CREATE TABLE IF NOT EXISTS TipoAtendimento (
     Codigo INT AUTO_INCREMENT PRIMARY KEY,
-    DataHoraInicio DATETIME,
-    DataHoraFim DATETIME,
-    CodPaciente INT,
-    CodTipoAtendimento INT,
-    Status VARCHAR(50) NOT NULL,
-    Observacoes VARCHAR(255),
-    Descricao VARCHAR(255),
-    NivelComplexidade VARCHAR(50)
+    Descricao VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS Funcionario (
     Codigo INT AUTO_INCREMENT PRIMARY KEY,
     Nome VARCHAR(100) NOT NULL,
     CPF VARCHAR(11) NOT NULL UNIQUE,
-    Cargo VARCHAR(80) NOT NULL,
-    RegistroProfissional VARCHAR(50),
-    Especialidade VARCHAR(80),
-    ValorHora DECIMAL(10, 2)
+    Cargo VARCHAR(50) NOT NULL,
+    RegistroProfissional VARCHAR(20) NOT NULL UNIQUE,
+    Especialidade VARCHAR(50),
+    ValorHora DECIMAL(10, 2) NOT NULL DEFAULT 0.00
+);
+
+CREATE TABLE IF NOT EXISTS Atendimento (
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    DataHoraInicio DATETIME NOT NULL,
+    DataHoraFim DATETIME,
+    CodPaciente INT NOT NULL,
+    CodTipoAtendimento INT NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Agendado',
+    Observacoes VARCHAR(500),
+    Descricao VARCHAR(100) NOT NULL,
+    NivelComplexidade VARCHAR(20) NOT NULL,
+    CONSTRAINT fkAtendimentoPaciente
+        FOREIGN KEY (CodPaciente) REFERENCES Paciente(Codigo),
+    CONSTRAINT fkAtendimentoTipoAtendimento
+        FOREIGN KEY (CodTipoAtendimento) REFERENCES TipoAtendimento(Codigo),
+    CONSTRAINT chkNivelComplexidade
+        CHECK (NivelComplexidade IN ('Baixa', 'Média', 'Alta'))
 );
 
 CREATE TABLE IF NOT EXISTS AtendimentoFuncionario (
     CodAtendimento INT NOT NULL,
     CodFuncionario INT NOT NULL,
-    PapelNoAtendimento VARCHAR(80) NOT NULL,
-    HorasTrabalhadas DECIMAL(6, 2) NOT NULL DEFAULT 0,
+    PapelNoAtendimento VARCHAR(50) NOT NULL,
+    HorasTrabalhadas DECIMAL(5, 2) NOT NULL,
     PRIMARY KEY (CodAtendimento, CodFuncionario),
     CONSTRAINT fkAtendimentoParticipacao
         FOREIGN KEY (CodAtendimento) REFERENCES Atendimento(Codigo),
@@ -127,6 +138,12 @@ CREATE TABLE IF NOT EXISTS AtendimentoFuncionario (
 
 INSERT IGNORE INTO Usuario (nome, email, senha, cargo)
 VALUES ('Renata Alves', 'admin@hospital.com', '123456', 'administrador');
+
+INSERT INTO Paciente (Nome, CPF, DataNascimento, Telefone, Endereco)
+VALUES ('Maria Silva', '99988877766', '1995-05-15', '35999990000', 'Rua das Flores, 100');
+
+INSERT INTO TipoAtendimento (Descricao)
+VALUES ('Consulta'), ('Exame'), ('Cirurgia');
 
 INSERT INTO Atendimento (
     DataHoraInicio,
@@ -138,9 +155,9 @@ INSERT INTO Atendimento (
     Descricao,
     NivelComplexidade
 ) VALUES
-    ('2026-11-30 08:00:00', '2026-11-30 09:30:00', NULL, 1, 'Em andamento', 'Paciente estável', 'Consulta de rotina', 'Baixo'),
-    ('2026-11-30 10:00:00', '2026-11-30 12:00:00', NULL, 2, 'Concluido', 'Sem intercorrências', 'Avaliação pré-operatória', 'Medio'),
-    ('2026-11-30 14:00:00', NULL, NULL, 3, 'Agendado', 'Aguardando equipe', 'Atendimento de urgência', 'Alto');
+    ('2026-11-30 08:00:00', '2026-11-30 09:30:00', 1, 1, 'Em Andamento', 'Paciente estável', 'Consulta de rotina', 'Baixa'),
+    ('2026-11-30 10:00:00', '2026-11-30 12:00:00', 1, 2, 'Concluído', 'Sem intercorrências', 'Avaliação pré-operatória', 'Média'),
+    ('2026-11-30 14:00:00', NULL, 1, 3, 'Agendado', 'Aguardando equipe', 'Atendimento de urgência', 'Alta');
 
 INSERT INTO Funcionario (
     Nome,
@@ -163,7 +180,7 @@ INSERT INTO AtendimentoFuncionario (
     (1, 1, 'Médico responsável', 1.50),
     (1, 2, 'Enfermeiro de apoio', 1.50),
     (2, 1, 'Médico avaliador', 2.00);
-
+    
 
 ```
 
