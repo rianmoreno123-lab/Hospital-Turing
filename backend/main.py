@@ -26,18 +26,21 @@ app.add_middleware(
 
 def pacienteExiste(cursor, codigoPaciente: int) -> bool:
     """verifica se o paciente existe no banco"""
-    cursor.execute("SELECT codigo FROM Paciente WHERE codigo = %s", (codigoPaciente,))
+    cursor.execute("SELECT Codigo FROM Paciente WHERE Codigo = %s", (codigoPaciente,))
     return cursor.fetchone() is not None
+
 
 def atendimentoExiste(cursor, codAtendimento: int) -> bool:
     """verifica se o atendimento existe no banco"""
     cursor.execute("SELECT Codigo FROM Atendimento WHERE Codigo = %s", (codAtendimento,))
     return cursor.fetchone() is not None
 
+
 def funcionarioExiste(cursor, codFuncionario: int) -> bool:
     """verifica se o funcionário existe no banco"""
     cursor.execute("SELECT Codigo FROM Funcionario WHERE Codigo = %s", (codFuncionario,))
     return cursor.fetchone() is not None
+
 
 def participacaoExiste(cursor, codAtendimento: int, codFuncionario: int) -> bool:
     """verifica se o funcionário já está vinculado ao atendimento"""
@@ -48,6 +51,7 @@ def participacaoExiste(cursor, codAtendimento: int, codFuncionario: int) -> bool
     """
     cursor.execute(sql, (codAtendimento, codFuncionario))
     return cursor.fetchone() is not None
+
 
 def buscarParticipacaoDetalhada(cursor, codAtendimento: int, codFuncionario: int):
     """busca dados combinados de atendimento, participação e funcionário"""
@@ -70,7 +74,6 @@ def buscarParticipacaoDetalhada(cursor, codAtendimento: int, codFuncionario: int
     cursor.execute(sql, (codAtendimento, codFuncionario))
     return cursor.fetchone()
 
-
 # Rotas CRUD de Paciente
 
 @app.post("/pacientes", response_model=PacienteResponse, status_code=status.HTTP_201_CREATED)
@@ -80,7 +83,7 @@ def cadastrarPaciente(paciente: PacienteSchema):
     cursor = conexao.cursor()
     try:
         sql = """
-            INSERT INTO Paciente (nome, cpf, dataNascimento, telefone, endereco)
+            INSERT INTO Paciente (Nome, CPF, DataNascimento, Telefone, Endereco)
             VALUES (%s, %s, %s, %s, %s)
         """
         valores = (
@@ -112,7 +115,17 @@ def listarPacientes():
     conexao = conectarBanco()
     cursor = conexao.cursor(dictionary=True)
     try:
-        cursor.execute("SELECT codigo, nome, cpf, dataNascimento, telefone, endereco FROM Paciente")
+        sql = """
+            SELECT
+                Codigo AS codigo,
+                Nome AS nome,
+                CPF AS cpf,
+                DataNascimento AS dataNascimento,
+                Telefone AS telefone,
+                Endereco AS endereco
+            FROM Paciente
+        """
+        cursor.execute(sql)
         return cursor.fetchall()
     finally:
         cursor.close()
@@ -130,8 +143,8 @@ def alterarPaciente(codigoPaciente: int, paciente: PacienteSchema):
 
         sql = """
             UPDATE Paciente
-            SET nome = %s, cpf = %s, dataNascimento = %s, telefone = %s, endereco = %s
-            WHERE codigo = %s
+            SET Nome = %s, CPF = %s, DataNascimento = %s, Telefone = %s, Endereco = %s
+            WHERE Codigo = %s
         """
         valores = (
             paciente.nome,
@@ -164,8 +177,8 @@ def excluirPaciente(codigoPaciente: int):
     try:
         if not pacienteExiste(cursor, codigoPaciente):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Paciente não encontrado.")
-        
-        cursor.execute("DELETE FROM Paciente WHERE codigo = %s", (codigoPaciente,))
+
+        cursor.execute("DELETE FROM Paciente WHERE Codigo = %s", (codigoPaciente,))
         conexao.commit()
         return None
     except HTTPException:
@@ -179,7 +192,7 @@ def excluirPaciente(codigoPaciente: int):
         conexao.close()
 
 
-# Rotas CRUD de Participação no Atendimento (3 tabelas) 
+# Rotas CRUD de Participação no Atendimento (3 tabelas)
 
 @app.post(
     "/participacoes-atendimento",
