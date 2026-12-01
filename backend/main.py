@@ -12,8 +12,6 @@ from backend.models import (
 
 app = FastAPI(title="Hospital-Turing API", version="1.0")
 
-statusAtendimentoCancelado = "Cancelado"
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
