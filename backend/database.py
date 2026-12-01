@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 def conectarBanco():
+    """abre e retorna uma conexão com o MySQL"""
     return mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         user=os.getenv("DB_USER", "root"),
