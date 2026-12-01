@@ -10,7 +10,7 @@ from backend.models import (
     ParticipacaoAtendimentoResponse
 )
 
-app = FastAPI(title="Hospital-Turing API", version="1.0")
+app = FastAPI(title="Hospital-Turing API", version="2.0")
 
 app.add_middleware(
     CORSMiddleware,
