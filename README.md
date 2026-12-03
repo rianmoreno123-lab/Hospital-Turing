@@ -380,6 +380,10 @@ Hospital-Turing/
 - **`README.md`**: Documentação descritiva de apresentação e guia inicial do repositório.
 
 - **`requirements.txt`**: Lista de dependências e bibliotecas Python necessárias para a instalação e execução do *backend*.
+  
+- **`teste`**: Diretório destinado ao armazenamento dos testes de validação do sistema.
+  
+- **`Implementação dos Casos de Validação`**: Conjunto de scripts responsáveis por executar testes funcionais, verificando o comportamento do sistema e a validação das operações de cadastro, consulta e exclusão.
 
 ## 6. Equipe
 
