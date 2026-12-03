@@ -68,19 +68,19 @@ pip install -r requirements.txt
 3. Abra o arquivo `.env` e preencha com a sua senha real do MySQL.
 
 ### 2.5. Criar o Banco de Dados e a Tabela no MySQL
-Abra o seu gerenciador de MySQL (como o Workbench ou DBeaver) e execute o script SQL abaixo para criar a estrutura que o projeto utiliza:
+Abra o seu gerenciador de MySQL (como o Workbench ou DBeaver) e execute o script SQL abaixo para criar a estrutura que o projeto utiliza e adicionar alguns valores de teste:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS hospital_turing;
 USE hospital_turing;
 
 CREATE TABLE IF NOT EXISTS Paciente (
-    codigo INT AUTO_INCREMENT PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    cpf VARCHAR(11) NOT NULL UNIQUE,
-    dataNascimento DATE NOT NULL,
-    telefone VARCHAR(15),
-    endereco VARCHAR(200)
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    CPF VARCHAR(11) NOT NULL UNIQUE,
+    DataNascimento DATE NOT NULL,
+    Telefone VARCHAR(15),
+    Endereco VARCHAR(200)
 );
 
 CREATE TABLE IF NOT EXISTS Usuario (
@@ -91,9 +91,96 @@ CREATE TABLE IF NOT EXISTS Usuario (
     cargo VARCHAR(50) NOT NULL
 );
 
-INSERT INTO Usuario (nome, email, senha, cargo)
+CREATE TABLE IF NOT EXISTS TipoAtendimento (
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    Descricao VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Funcionario (
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(100) NOT NULL,
+    CPF VARCHAR(11) NOT NULL UNIQUE,
+    Cargo VARCHAR(50) NOT NULL,
+    RegistroProfissional VARCHAR(20) NOT NULL UNIQUE,
+    Especialidade VARCHAR(50),
+    ValorHora DECIMAL(10, 2) NOT NULL DEFAULT 0.00
+);
+
+CREATE TABLE IF NOT EXISTS Atendimento (
+    Codigo INT AUTO_INCREMENT PRIMARY KEY,
+    DataHoraInicio DATETIME NOT NULL,
+    DataHoraFim DATETIME,
+    CodPaciente INT NOT NULL,
+    CodTipoAtendimento INT NOT NULL,
+    Status VARCHAR(20) NOT NULL DEFAULT 'Agendado',
+    Observacoes VARCHAR(500),
+    Descricao VARCHAR(100) NOT NULL,
+    NivelComplexidade VARCHAR(20) NOT NULL,
+    CONSTRAINT fkAtendimentoPaciente
+        FOREIGN KEY (CodPaciente) REFERENCES Paciente(Codigo),
+    CONSTRAINT fkAtendimentoTipoAtendimento
+        FOREIGN KEY (CodTipoAtendimento) REFERENCES TipoAtendimento(Codigo),
+    CONSTRAINT chkNivelComplexidade
+        CHECK (NivelComplexidade IN ('Baixa', 'Média', 'Alta'))
+);
+
+CREATE TABLE IF NOT EXISTS AtendimentoFuncionario (
+    CodAtendimento INT NOT NULL,
+    CodFuncionario INT NOT NULL,
+    PapelNoAtendimento VARCHAR(50) NOT NULL,
+    HorasTrabalhadas DECIMAL(5, 2) NOT NULL,
+    PRIMARY KEY (CodAtendimento, CodFuncionario),
+    CONSTRAINT fkAtendimentoParticipacao
+        FOREIGN KEY (CodAtendimento) REFERENCES Atendimento(Codigo),
+    CONSTRAINT fkFuncionarioParticipacao
+        FOREIGN KEY (CodFuncionario) REFERENCES Funcionario(Codigo)
+);
+
+INSERT IGNORE INTO Usuario (nome, email, senha, cargo)
 VALUES ('Renata Alves', 'admin@hospital.com', '123456', 'administrador');
 
+INSERT INTO Paciente (Nome, CPF, DataNascimento, Telefone, Endereco)
+VALUES ('Maria Silva', '99988877766', '1995-05-15', '35999990000', 'Rua das Flores, 100');
+
+INSERT INTO TipoAtendimento (Descricao)
+VALUES ('Consulta'), ('Exame'), ('Cirurgia');
+
+INSERT INTO Atendimento (
+    DataHoraInicio,
+    DataHoraFim,
+    CodPaciente,
+    CodTipoAtendimento,
+    Status,
+    Observacoes,
+    Descricao,
+    NivelComplexidade
+) VALUES
+    ('2026-11-30 08:00:00', '2026-11-30 09:30:00', 1, 1, 'Em Andamento', 'Paciente estável', 'Consulta de rotina', 'Baixa'),
+    ('2026-11-30 10:00:00', '2026-11-30 12:00:00', 1, 2, 'Concluído', 'Sem intercorrências', 'Avaliação pré-operatória', 'Média'),
+    ('2026-11-30 14:00:00', NULL, 1, 3, 'Agendado', 'Aguardando equipe', 'Atendimento de urgência', 'Alta');
+
+INSERT INTO Funcionario (
+    Nome,
+    CPF,
+    Cargo,
+    RegistroProfissional,
+    Especialidade,
+    ValorHora
+) VALUES
+    ('Lucas Mendes', '11122233344', 'Medico', 'CRM-MG 12345', 'Clínica Médica', 180.00),
+    ('Carla Souza', '22233344455', 'Enfermeiro', 'COREN-MG 67890', 'Emergência', 95.00),
+    ('Rafael Lima', '33344455566', 'Tecnico Enfermagem', 'COREN-MG 54321', 'Ambulatório', 60.00);
+
+INSERT INTO AtendimentoFuncionario (
+    CodAtendimento,
+    CodFuncionario,
+    PapelNoAtendimento,
+    HorasTrabalhadas
+) VALUES
+    (1, 1, 'Médico responsável', 1.50),
+    (1, 2, 'Enfermeiro de apoio', 1.50),
+    (2, 1, 'Médico avaliador', 2.00);
+    
 
 ```
 
@@ -233,6 +320,8 @@ A estrutura lógica de blocos condicionais (`if`, `else`, `for`) deve ser mantid
 | **Git & GitHub** | 2.50.1 | Controle de versão do código-fonte e colaboração em equipe. | 
 | **Astah UML** | 12.0.0 | Diagramas UML. | 
 | **GitHub Projects** | Serviço web | Quadro de tarefas das sprints. | 
+| **Selenium** | 4.54.0 | Automatização da interação com a interface web para execução de testes funcionais. |
+| **Unittest** | Biblioteca padrão do Python | Organização e execução de testes automatizados. |
 
 ## 5. Organização do Projeto
 
@@ -245,6 +334,10 @@ Hospital-Turing/
 │   ├── Documento de Requisitos.pdf
 │   └── Prototipação.zip
 │   
+├── Implementação de Casos de Teste de Validação
+│   ├── test_001_cadastrar.py
+│   ├── test_002_consultar.py
+│   └── test_003_excluir.py
 │
 ├── Padrões Adotados
 │   └── Regras de Verificacao e Analise de Requisitos.md
@@ -263,8 +356,9 @@ Hospital-Turing/
 │   ├── js_admin.js
 │   └── script.js
 │
-│
-│
+├── teste/
+│   └── Casos-de-Teste.xlsx
+│ 
 ├── .env.example
 ├── .gitignore
 ├── README.md
