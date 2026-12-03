@@ -320,6 +320,8 @@ A estrutura lógica de blocos condicionais (`if`, `else`, `for`) deve ser mantid
 | **Git & GitHub** | 2.50.1 | Controle de versão do código-fonte e colaboração em equipe. | 
 | **Astah UML** | 12.0.0 | Diagramas UML. | 
 | **GitHub Projects** | Serviço web | Quadro de tarefas das sprints. | 
+| **Selenium** | 4.54.0 | Automatização da interação com a interface web para execução de testes funcionais. |
+| **Unittest** | Biblioteca padrão do Python | Organização e execução de testes automatizados. |
 
 ## 5. Organização do Projeto
 
