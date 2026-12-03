@@ -7,7 +7,8 @@ from backend.models import (
     PacienteResponse,
     ParticipacaoAtendimentoSchema,
     ParticipacaoAtualizarSchema,
-    ParticipacaoAtendimentoResponse
+    ParticipacaoAtendimentoResponse,
+    LoginSchema,
 )
 
 app = FastAPI(title="Hospital-Turing API", version="2.0")
@@ -185,6 +186,51 @@ def excluirPaciente(codigoPaciente: int):
     except mysql.connector.Error as erro:
         conexao.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"Erro ao excluir paciente: {erro}")
+    finally:
+        cursor.close()
+        conexao.close()
+
+
+#rota PARA FAZER LOGINNNN
+@app.post("/login")
+def login(dados: LoginSchema):
+    conexao = conectarBanco()
+    cursor = conexao.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT nome, cargo FROM Usuario WHERE email = %s AND senha = %s",
+            (dados.email, dados.senha),
+        )
+        usuario = cursor.fetchone()
+        if not usuario:
+            raise HTTPException(status_code=401, detail="E-mail ou senha incorretos.")
+        if usuario["cargo"] != dados.cargo:
+            raise HTTPException(status_code=403, detail="Este usuário não tem acesso a esse perfil.")
+        return usuario
+    except mysql.connector.Error as erro:
+        raise HTTPException(status_code=500, detail=f"Erro no banco: {erro}")
+    finally:
+        cursor.close()
+        conexao.close()
+
+
+#Rota para conseguir obter o nome do usuario e exibi-lo na tela inicial 
+@app.get("/usuarios/{email}")
+def buscarUsuario(email: str):
+    """retorna nome e cargo de um usuário pelo e-mail"""
+    conexao = conectarBanco()
+    cursor = conexao.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT nome, cargo FROM Usuario WHERE email = %s",
+            (email,),
+        )
+        usuario = cursor.fetchone()
+        if not usuario:
+            raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+        return usuario
+    except mysql.connector.Error as erro:
+        raise HTTPException(status_code=500, detail=f"Erro no banco: {erro}")
     finally:
         cursor.close()
         conexao.close()
