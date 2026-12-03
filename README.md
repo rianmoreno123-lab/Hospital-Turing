@@ -373,7 +373,7 @@ Hospital-Turing/
 
 - **`backend/`**: Diretório central do código-fonte do servidor, dividido modularmente entre o gerenciamento de conexão com o MySQL (`database.py`), a validação e tipagem estrita com Pydantic (`models.py`) e as rotas do CRUD em FastAPI (`main.py`).
 
-**frontend/**: Diretório central da interface web do sistema, dividido entre a estrutura das páginas em HTML (`index.html` e `admin.html`), a estilização visual em CSS (`estilo.css` e `estilo_admin.css`) e a lógica de interação com o servidor em JavaScript (`js/script.js` e `js/js_admin.js`).
+- **`frontend/`**: Diretório central da interface web do sistema, dividido entre a estrutura das páginas em HTML (`index.html` e `admin.html`), a estilização visual em CSS (`estilo.css` e `estilo_admin.css`) e a lógica de interação com o servidor em JavaScript (`js/script.js` e `js/js_admin.js`).
 
 - **`.env.example`**: Arquivo de modelo que ilustra as variáveis de ambiente necessárias para configurar e executar a aplicação localmente.
 
