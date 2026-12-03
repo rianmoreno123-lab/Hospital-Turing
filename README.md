@@ -332,6 +332,10 @@ Hospital-Turing/
 │   ├── Documento de Requisitos.pdf
 │   └── Prototipação.zip
 │   
+├── Implementação de Casos de Teste de Validação
+│   ├── test_001_cadastrar.py
+│   ├── test_002_consultar.py
+│   └── test_003_excluir.py
 │
 ├── Padrões Adotados
 │   └── Regras de Verificacao e Analise de Requisitos.md
@@ -350,8 +354,9 @@ Hospital-Turing/
 │   ├── js_admin.js
 │   └── script.js
 │
-│
-│
+├── teste/
+│   └── Casos-de-Teste.xlsx
+│ 
 ├── .env.example
 ├── .gitignore
 ├── README.md
