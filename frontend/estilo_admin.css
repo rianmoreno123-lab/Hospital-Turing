@@ -18,7 +18,7 @@ body {
 /* Menu Lateral */
 .sidebar {
     width: 260px;
-    background-color: #174D49; /* Verde escuro */
+    background-color: #174D49;
     color: white;
     padding: 30px 20px;
     display: flex;
@@ -131,7 +131,94 @@ body {
     color: #1D655C;
 }
 
-/* --- ESTILOS DO MODAL E FORMULÁRIO --- */
+/* --- ESTILOS DAS SEÇÕES E TABELAS --- */
+.secao-admin {
+    margin-top: 30px;
+}
+
+.topo-secao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.topo-secao h2 {
+    font-family: 'Georgia', serif;
+    color: #174D49;
+    font-weight: normal;
+}
+
+.btn-acao-principal {
+    background-color: #1D655C;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-acao-principal:hover {
+    background-color: #154a43;
+}
+
+.tabela-container {
+    background-color: white;
+    padding: 0;
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid #E0E0E0;
+}
+
+.tabela-admin {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.tabela-admin thead tr {
+    background-color: #F5F7F3;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabela-admin th, .tabela-admin td {
+    padding: 15px;
+}
+
+.tabela-admin tbody tr {
+    border-bottom: 1px solid #eee;
+}
+
+.tabela-admin tbody tr:last-child {
+    border-bottom: none;
+}
+
+.texto-centro {
+    text-align: center;
+}
+
+.texto-secundario {
+    color: #666;
+    font-size: 12px;
+}
+
+.btn-tabela {
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.btn-editar {
+    color: #1D655C;
+    margin-right: 10px;
+}
+
+.btn-excluir {
+    color: #d9534f;
+}
+
+/* --- ESTILOS DO MODAL --- */
 .escondido {
     display: none !important;
 }
